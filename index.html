@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>CleanMDM — Clean Motion Diffusion Model for Multimodal Motion Cleanup</title>
+  <meta name="description" content="Repair 3D motion with a noisy draft, a few poses or a line of text. Explore CleanMDM through interactive comparisons, the paper and the demo video.">
+  <meta property="og:title" content="CleanMDM — Multimodal Motion Cleanup">
+  <meta property="og:description" content="Explore motion cleanup, inbetweening and keyframe control in one model.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="./assets/mark.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./app.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#overview">Skip to overview</a>
+  <svg width="0" height="0" class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="paper-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 12h8M8 16h6"/></symbol>
+      <symbol id="github-icon" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.21.08 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.34-5.47-5.95 0-1.32.47-2.39 1.24-3.23-.12-.3-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23 1.92-.54 3.98-.54 5.98 0 2.29-1.55 3.29-1.23 3.29-1.23.67 1.65.25 2.88.13 3.18a4.65 4.65 0 0 1 1.24 3.23c0 4.62-2.81 5.64-5.49 5.94.43.37.82 1.1.82 2.23v3.29c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/></symbol>
+      <symbol id="video-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path fill="currentColor" stroke-width="1.35" d="m10 8.4 5.6 3.6-5.6 3.6Z"/></symbol>
+      <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4.6a1.4 1.4 0 0 1 2.12-1.2l12 7.4a1.4 1.4 0 0 1 0 2.4l-12 7.4A1.4 1.4 0 0 1 6 19.4Z"/></symbol>
+      <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+      <symbol id="expand" viewBox="0 0 24 24"><path d="M9 3H3v6M15 3h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+      <symbol id="copy-icon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></symbol>
+      <symbol id="tick" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+      <symbol id="up" viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></symbol>
+      <symbol id="swap" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></symbol>
+      <symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 9 7 9-7"/></symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+      <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6m-14-11h6m-3-3v6"/></symbol>
+      <!-- Separate the two paper renders from their grayscale floors for the interactive cover. -->
+      <filter id="cool-render" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="1.30 0 0 0 -.35   0 1.28 0 0 -.23   0 0 1.14 0 -.05   -6 0 8.4 0 -1" result="body"/>
+        <feComposite in="body" in2="SourceGraphic" operator="in"/>
+      </filter>
+      <filter id="warm-render" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="1.20 0 0 0 -.04   0 1.16 0 0 -.02   0 0 1.23 0 -.01   9.6 0 -5.5 0 -1.56" result="body"/>
+        <feComposite in="body" in2="SourceGraphic" operator="in"/>
+      </filter>
+    </defs>
+  </svg>
+  <header class="site-header">
+    <div class="nav-inner wrap">
+      <a class="brand" href="#top"><img src="./assets/mark.svg" width="36" height="33" alt="">Clean<span>MDM</span></a>
+      <nav id="primary" aria-label="Sections">
+        <a href="#overview">Overview</a>
+        <a href="#results">Results</a>
+        <a href="#method">Method</a>
+        <a href="#citation">Citation</a>
+      </nav>
+      <a class="nav-contact" href="#contact"><svg class="icon"><use href="#mail"/></svg>Contact</a>
+      <button class="menu" aria-expanded="false" aria-controls="primary" aria-label="Open menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <header class="hero" aria-labelledby="project-title">
+      <div class="hero-type wrap">
+        <h1 id="project-title">Clean<span>MDM</span></h1>
+        <p class="subtitle">Clean Motion Diffusion Model for Multimodal Motion Cleanup</p>
+        <div class="authors">
+          <a href="https://github.com/LZVSDY">Zhe Li<sup>1,*</sup></a>
+          <span>Shicheng Wang<sup>2,*</sup></span>
+          <span>Bowen Cai<sup>3</sup></span>
+          <span>Huan Fu<sup>3,†</sup></span>
+        </div>
+        <div class="affiliations">
+          <span><sup>1</sup>Peking University</span>
+          <span><sup>2</sup>Light Origins</span>
+          <span><sup>3</sup>Alibaba</span>
+        </div>
+        <p class="credits">* Equal contribution <span>† Corresponding author</span></p>
+        <div class="actions">
+          <a class="pill primary" href="https://arxiv.org/pdf/2610.05411" target="_blank" rel="noopener"><svg class="icon"><use href="#paper-icon"/></svg>Paper</a>
+          <a class="pill" href="https://github.com/LZVSDY/CleanMDM" target="_blank" rel="noopener"><svg class="icon"><use href="#github-icon"/></svg>Code</a>
+          <a class="pill" href="#overview" id="watch-demo"><svg class="icon"><use href="#video-icon"/></svg>Demo video</a>
+        </div>
+      </div>
+
+      <figure class="reveal" style="--split:37.9%" aria-label="Side kick before and after motion cleanup">
+        <div class="stage">
+          <div class="motion cleaned" aria-hidden="true">
+            <div class="shadows"></div>
+            <img src="./assets/clean.png" width="3000" height="720" fetchpriority="high" alt="">
+          </div>
+          <div class="motion draft" aria-hidden="true">
+            <div class="shadows"></div>
+            <img src="./assets/draft.png" width="3000" height="720" fetchpriority="high" alt="">
+            <img class="skeleton first" src="./assets/pose-1.png" width="1024" height="1024" alt="">
+            <img class="skeleton second" src="./assets/pose-2.png" width="1024" height="1024" alt="">
+          </div>
+          <div class="divider" aria-hidden="true"><span><svg class="icon"><use href="#swap"/></svg></span></div>
+          <input type="range" min="0" max="100" step=".1" value="37.9" id="compare" aria-label="Reveal input on the left and CleanMDM on the right" aria-describedby="drag-hint">
+        </div>
+        <div class="ruler" aria-hidden="true"></div>
+        <figcaption>
+          <button id="show-draft" title="Show input motion"><i class="dot warm"></i>Input motion</button>
+          <button id="drag-hint" title="Reset comparison"><svg class="icon"><use href="#swap"/></svg>Drag to compare</button>
+          <button id="show-clean" title="Show cleaned motion"><i class="dot cool"></i>CleanMDM</button>
+        </figcaption>
+      </figure>
+    </header>
+
+    <section class="section wrap overview" id="overview">
+      <div class="intro">
+        <div class="kicker">Overview</div>
+        <h2>From a rough draft <br>to clean motion</h2>
+        <p>A captured motion can look right until a foot slips, a joint jitters or a few frames go missing. CleanMDM uses the reliable parts of the sequence to repair the rest.</p>
+        <p>Let the model find artifacts automatically, or guide the repair with a few 2D sketches, 3D poses or a short description of the action.</p>
+        <a class="inline-link" href="https://arxiv.org/abs/2610.05411" target="_blank" rel="noopener">Read the abstract on arXiv <svg class="icon"><use href="#arrow"/></svg></a>
+      </div>
+      <div class="demo-wrap">
+        <div class="demo">
+          <video id="demo" poster="./assets/demo.jpg" preload="none" playsinline controls aria-label="Full narrated CleanMDM demonstration">
+            <source src="./assets/demo.mp4" type="video/mp4">
+          </video>
+          <button id="play-demo" aria-label="Play the full demo"><span><svg class="icon"><use href="#play"/></svg></span><b>Full video</b><time datetime="PT5M14S">05:14</time></button>
+        </div>
+        <div class="chapters" aria-label="Jump to a chapter in the full video">
+          <button data-jump="72"><time>01:12</time> Cleanup</button>
+          <button data-jump="171"><time>02:51</time> Inbetweening</button>
+          <button data-jump="221"><time>03:41</time> Guidance</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="results" id="results">
+      <div class="section wrap">
+        <div class="section-heading">
+          <div><div class="kicker">Results</div><h2>Motion comparisons</h2></div>
+          <div class="view-switch" role="group" aria-label="Comparison view">
+            <button data-view="clips" aria-pressed="true">Video</button>
+            <button data-view="frames" aria-pressed="false">Keyframes</button>
+          </div>
+        </div>
+        <div class="tasks" role="group" aria-label="Select a task">
+          <button data-task="kick" aria-pressed="true">Multimodal cleanup</button>
+          <button data-task="step" aria-pressed="false">Automatic cleanup</button>
+          <button data-task="crawl" aria-pressed="false">Inbetweening</button>
+        </div>
+        <div id="comparison" data-task="kick">
+          <div id="clips">
+            <div class="clip-stage">
+              <div class="labels" aria-hidden="true"><span>CleanMDM</span><span id="baseline">GenMo</span></div>
+              <video id="clip" controls loop muted playsinline preload="none" poster="./assets/kick.jpg" src="./assets/kick.mp4" aria-label="Side kick with CleanMDM on the left and GenMo on the right"></video>
+            </div>
+            <div class="transport">
+              <button id="play-clip" aria-label="Play comparison"><svg class="icon"><use href="#play"/></svg></button>
+              <span class="current">0:00</span>
+              <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Seek through the comparison">
+              <span class="duration">0:05</span>
+              <select id="speed" aria-label="Playback speed">
+                <option value=".25">0.25×</option>
+                <option value=".5">0.5×</option>
+                <option selected value="1">1×</option>
+                <option value="1.5">1.5×</option>
+              </select>
+              <button id="large-clip" aria-label="Show comparison full screen"><svg class="icon"><use href="#expand"/></svg></button>
+            </div>
+          </div>
+          <div id="frames" hidden>
+            <button class="frame-crop" data-figure="comparison" aria-label="Enlarge the complete comparison figure">
+              <img width="1618" height="2000" src="./assets/comparison.png" loading="lazy" alt="The paper compares reference motion, input, a baseline and the CleanMDM result.">
+            </button>
+          </div>
+          <div class="comparison-note">
+            <p id="task-summary" aria-live="polite">Compare the height and angle of the kick with the 2D pose in the corner.</p>
+            <button class="inline-link" data-figure="comparison">Full comparison <svg class="icon"><use href="#expand"/></svg></button>
+          </div>
+        </div>
+        <div class="metrics">
+          <h3>Reconstruction quality</h3>
+          <p>CleanMDM results from <a href="https://arxiv.org/pdf/2610.05411#page=7" target="_blank" rel="noopener">Table 1</a>. Lower values are better within each task.</p>
+          <table>
+            <thead><tr><th scope="col">Task</th><th scope="col">Global MPJPE <span>(mm) ↓</span></th><th scope="col">Local MPJPE <span>(mm) ↓</span></th><th scope="col">FID ↓</th></tr></thead>
+            <tbody>
+              <tr data-metric="kick"><th scope="row">Multimodal cleanup</th><td>21.95</td><td>15.73</td><td>0.11</td></tr>
+              <tr data-metric="step"><th scope="row">Automatic cleanup</th><td>18.25</td><td>8.84</td><td>0.12</td></tr>
+              <tr data-metric="crawl"><th scope="row">Inbetweening</th><td>42.84</td><td>29.28</td><td>0.11</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <section class="section wrap method" id="method">
+      <div class="kicker">Method</div>
+      <h2>How CleanMDM works</h2>
+      <p>CleanMDM encodes a rough motion and combines it with the available guidance. A Transformer reconstructs the sequence in latent space. During training, a discriminator evaluates how the whole movement flows from one pose to the next.</p>
+      <figure>
+        <button class="figure" data-figure="method" aria-label="Enlarge model architecture"><img loading="lazy" src="./assets/method.png" width="2000" height="731" alt="The model combines geometry and text in a Transformer, using a latent discriminator during training and optional contact projection during inference."><span><svg class="icon"><use href="#expand"/></svg></span></button>
+        <figcaption>The optional contact projection in the paper refines foot placement after generation. <button data-figure="teaser" class="inline-link">See a guided example <svg class="icon"><use href="#expand"/></svg></button></figcaption>
+      </figure>
+    </section>
+
+    <section class="section wrap cite" id="citation">
+      <div class="section-heading">
+        <div><div class="kicker">Citation</div><h2>Cite CleanMDM</h2></div>
+        <button class="pill" id="copy"><svg class="icon"><use href="#copy-icon"/></svg><span aria-live="polite">Copy BibTeX</span></button>
+      </div>
+      <pre tabindex="0" aria-label="BibTeX citation"><code id="bibtex">@misc{li2026cleanmdm,
+  title         = {{CleanMDM}: Clean Motion Diffusion Model for Multimodal Motion Cleanup},
+  author        = {Zhe Li and Shicheng Wang and Bowen Cai and Huan Fu},
+  year          = {2026},
+  eprint        = {2610.05411},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  url           = {https://arxiv.org/abs/2610.05411}
+}</code></pre>
+    </section>
+  </main>
+  <footer id="contact">
+    <div class="wrap">
+      <div class="kicker">Contact</div>
+      <h2>Questions or feedback?</h2>
+      <p>Feel free to <a href="https://github.com/LZVSDY/CleanMDM/issues">open an issue</a> or reach out to <a href="https://github.com/LZVSDY">Zhe Li</a> at <a href="mailto:o3fylz@gmail.com">o3fylz@gmail.com</a>.</p>
+      <div class="footer-bar">
+        <a href="#top" class="brand"><img src="./assets/mark.svg" alt="" width="36" height="33">Clean<span>MDM</span></a>
+        <a href="#top">Back to top <svg class="icon"><use href="#up"/></svg></a>
+      </div>
+    </div>
+  </footer>
+  <dialog id="viewer" aria-labelledby="figure-title">
+    <div class="viewer-head">
+      <h3 id="figure-title">Figure</h3>
+      <button id="zoom-figure" aria-label="Zoom in"><svg class="icon"><use href="#zoom"/></svg></button>
+      <a id="original" href="./assets/comparison.png" aria-label="Open original image" target="_blank" rel="noopener"><svg class="icon"><use href="#arrow"/></svg></a>
+      <button id="close-figure" aria-label="Close"><svg class="icon"><use href="#close"/></svg></button>
+    </div>
+    <div class="artboard" tabindex="0"><img id="figure-image" alt=""></div>
+  </dialog>
+</body>
+</html>
